@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bean &amp; Bolt — Order Intake</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --card: #ffffff;
+    --ink: #2b211a;
+    --muted: #7a6a5c;
+    --line: #e6ddd2;
+    --accent: #7b4a2a;
+    --accent-ink: #ffffff;
+    --hover: #f3ece3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--accent);
+    color: var(--accent-ink);
+    padding: 1rem 1.5rem;
+  }
+  header h1 { margin: 0; font-size: 1.4rem; }
+  header p { margin: .2rem 0 0; opacity: .85; font-size: .9rem; }
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1.5rem;
+    display: grid;
+    gap: 1.5rem;
+  }
+  section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+  }
+  h2 { margin: 0 0 1rem; font-size: 1.1rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th, td { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+  td.sku { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .88rem; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: none; }
+  label { display: block; font-weight: 600; margin-bottom: .35rem; }
+  .field { margin-bottom: 1rem; }
+  input[type="text"], textarea {
+    width: 100%;
+    padding: .6rem .7rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font: inherit;
+    background: #fff;
+    color: inherit;
+  }
+  textarea { min-height: 160px; resize: vertical; }
+  input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: none;
+    border-radius: 6px;
+    padding: .6rem 1.4rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { filter: brightness(1.1); }
+  .notice {
+    margin-top: 1rem;
+    padding: .7rem .9rem;
+    border-radius: 6px;
+    background: #fff6e0;
+    border: 1px solid #f0d99a;
+  }
+  .notice[hidden] { display: none; }
+  .error { color: #a12a2a; }
+  .hint { color: var(--muted); font-size: .9rem; margin: -.5rem 0 1rem; }
+  ul.samples { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  ul.samples li button {
+    width: 100%;
+    text-align: left;
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: .75rem .9rem;
+    font-weight: normal;
+  }
+  ul.samples li button:hover { background: var(--hover); filter: none; }
+  .meta { display: block; color: var(--muted); font-size: .82rem; margin-bottom: .2rem; }
+  .meta strong { color: var(--ink); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bean &amp; Bolt — Order Intake</h1>
+  <p>Proof of concept</p>
+</header>
+
+<main>
+  <section aria-labelledby="catalog-title">
+    <h2 id="catalog-title">Catalog</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Name</th>
+          <th>Roast</th>
+          <th>Bag size</th>
+          <th class="num">Price</th>
+        </tr>
+      </thead>
+      <tbody id="catalog-body">
+        <tr><td colspan="5">Loading catalog…</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="order-title">
+    <h2 id="order-title">New order</h2>
+    <form id="order-form">
+      <div class="field">
+        <label for="customer">Customer name</label>
+        <input type="text" id="customer" name="customer" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="message">Order message</label>
+        <textarea id="message" name="message" placeholder="Paste the customer's message here…"></textarea>
+      </div>
+      <button type="submit">Submit</button>
+      <div id="submit-notice" class="notice" role="status" hidden></div>
+    </form>
+  </section>
+
+  <section aria-labelledby="samples-title">
+    <h2 id="samples-title">Sample messages</h2>
+    <p class="hint">Click a message to copy it into the order form.</p>
+    <ul id="samples" class="samples">
+      <li>Loading samples…</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+  const catalogBody = document.getElementById('catalog-body');
+  const samplesList = document.getElementById('samples');
+  const form = document.getElementById('order-form');
+  const customerInput = document.getElementById('customer');
+  const messageInput = document.getElementById('message');
+  const notice = document.getElementById('submit-notice');
+
+  function cell(text, className) {
+    const td = document.createElement('td');
+    td.textContent = text;
+    if (className) td.className = className;
+    return td;
+  }
+
+  function showError(container, text, isTable) {
+    container.innerHTML = '';
+    const el = document.createElement(isTable ? 'tr' : 'li');
+    const inner = isTable ? cell(text, 'error') : el;
+    if (isTable) { inner.colSpan = 5; el.appendChild(inner); }
+    else { el.className = 'error'; el.textContent = text; }
+    container.appendChild(el);
+  }
+
+  async function loadJSON(path) {
+    const res = await fetch(path);
+    if (!res.ok) throw new Error(path + ' returned ' + res.status);
+    return res.json();
+  }
+
+  async function loadCatalog() {
+    try {
+      const items = await loadJSON('catalog.json');
+      catalogBody.innerHTML = '';
+      for (const item of items) {
+        const tr = document.createElement('tr');
+        tr.appendChild(cell(item.sku, 'sku'));
+        tr.appendChild(cell(item.name));
+        tr.appendChild(cell(item.roast));
+        tr.appendChild(cell(item.bag));
+        tr.appendChild(cell(item.price, 'num'));
+        catalogBody.appendChild(tr);
+      }
+    } catch (err) {
+      showError(catalogBody, 'Could not load catalog.json (' + err.message + ').', true);
+    }
+  }
+
+  async function loadSamples() {
+    try {
+      const samples = await loadJSON('sample-orders.json');
+      samplesList.innerHTML = '';
+      for (const s of samples) {
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        const meta = document.createElement('span');
+        meta.className = 'meta';
+        const who = document.createElement('strong');
+        who.textContent = s.customer;
+        meta.appendChild(who);
+        meta.appendChild(document.createTextNode(
+          ' · ' + s.channel + ' · ' + s.received_at.replace('T', ' ') + ' · ' + s.id
+        ));
+
+        const msg = document.createElement('span');
+        msg.textContent = s.message;
+
+        btn.appendChild(meta);
+        btn.appendChild(msg);
+        btn.addEventListener('click', () => {
+          messageInput.value = s.message;
+          messageInput.focus();
+          notice.hidden = true;
+        });
+
+        li.appendChild(btn);
+        samplesList.appendChild(li);
+      }
+    } catch (err) {
+      showError(samplesList, 'Could not load sample-orders.json (' + err.message + ').', false);
+    }
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    notice.textContent = 'Order processing is connected in Session 2.';
+    notice.hidden = false;
+  });
+
+  loadCatalog();
+  loadSamples();
+</script>
+</body>
+</html>
