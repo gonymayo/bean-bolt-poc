@@ -39,16 +39,10 @@
   .ticker div { display: inline-block; padding: 6px 0; animation: run 40s linear infinite; }
   @keyframes run { to { transform: translateX(-50%); } }
 
-  /* Nav */
-  nav { padding: 18px clamp(16px, 4vw, 48px) 0; }
   .logo { grid-column: 2; display: inline-flex; align-items: center; font-size: 34px; letter-spacing: .02em; line-height: 1; text-decoration: none; }
-  .logo img { height: 27px; width: auto; margin: 0 1px; }
-  .links { display: flex; justify-content: center; gap: clamp(1.2rem, 4vw, 3rem); margin: 0; padding: 0; list-style: none; flex-wrap: wrap; }
-  .links a { text-decoration: none; padding: 6px 2px; border-bottom: 2px solid transparent; }
-  .links a:hover { border-color: var(--green); }
 
   /* Hero */
-  .hero { position: relative; text-align: center; padding: 28px 16px 64px; }
+  .hero { position: relative; text-align: center; padding: 40px 16px 64px; }
   .hero h1 { margin: 0 auto; max-width: 11ch; font-size: clamp(96px, 16vw, 210px); line-height: .9; letter-spacing: .005em; }
   .hero h1 span { white-space: nowrap; }
   .hero h1 .w3 { display: block; }
@@ -87,6 +81,14 @@
   .foot { margin-top: auto; padding-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: .5rem; border-top: 1.5px dashed var(--line); }
   .bag { font-size: 12px; font-weight: 700; border: 1.5px solid var(--green); border-radius: 999px; padding: 3px 10px; }
   .price { font-family: Anton, sans-serif; font-size: 30px; line-height: 1; }
+
+  .product { --r: #a5693b; --rt: #fbf5ec; padding-top: 0; overflow: hidden; }
+  .product[data-roast=light] { --r: #d2ad7c; --rt: #21391d; }
+  .product[data-roast=medium-dark] { --r: #6e4024; }
+  .product[data-roast=dark] { --r: #38200f; }
+  .product .roast { margin: 0 -18px; padding: 14px 18px; background: var(--r); color: var(--rt); }
+  .product .meter i { border-color: currentColor; }
+  .product .meter i.on { background: currentColor; }
 
   /* Order */
   .order { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
@@ -130,13 +132,6 @@
 <body>
 <div class="ticker" aria-hidden="true"><div id="ticker"></div></div>
 
-<nav>
-  <ul class="links">
-    <li><a href="#catalog">Catalog</a></li>
-    <li><a href="#order">New order</a></li>
-    <li><a href="#samples">Samples</a></li>
-  </ul>
-</nav>
 
 <header class="hero" id="top">
   <h1 aria-label="Bean and Bolt"><span class="w1">BEAN</span> <span class="w2">AND</span> <span class="w3">B<img class="o" src="bean.webp" alt="">LT</span></h1>
