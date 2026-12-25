@@ -30,7 +30,12 @@
     padding: 1rem 1.5rem;
     text-align: center;
   }
-  header h1 { margin: 0; font-size: 1.4rem; }
+  header h1 { margin: 0; font-size: 1.4rem; display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .6rem; }
+  .beans { display: inline-flex; gap: .15rem; }
+  .beans svg { width: 22px; height: 28px; }
+  .beans svg:nth-child(1) { transform: rotate(-25deg); }
+  .beans svg:nth-child(2) { transform: rotate(10deg) translateY(-3px); }
+  .beans svg:nth-child(3) { transform: rotate(35deg); }
   header p { margin: .2rem 0 0; opacity: .85; font-size: .9rem; }
   main {
     max-width: 960px;
@@ -104,7 +109,21 @@
 </head>
 <body>
 <header>
-  <h1>Bean &amp; Bolt — Order Intake</h1>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <radialGradient id="bean-fill" cx="35%" cy="30%" r="75%">
+        <stop offset="0" stop-color="#8a5a36"/>
+        <stop offset=".55" stop-color="#5a3520"/>
+        <stop offset="1" stop-color="#2e1a0e"/>
+      </radialGradient>
+      <g id="bean">
+        <ellipse cx="11" cy="14" rx="9" ry="12.5" fill="url(#bean-fill)"/>
+        <path d="M11 2.5c-3 4-3 7 0 11.5s3 7.5 0 11.5" fill="none" stroke="#24140a" stroke-width="1.6" stroke-linecap="round"/>
+        <ellipse cx="7.5" cy="8.5" rx="2" ry="3.5" fill="#fff" opacity=".18"/>
+      </g>
+    </defs>
+  </svg>
+  <h1><span class="beans" aria-hidden="true"><svg viewBox="0 0 22 28"><use href="#bean"/></svg><svg viewBox="0 0 22 28"><use href="#bean"/></svg><svg viewBox="0 0 22 28"><use href="#bean"/></svg></span>Bean &amp; Bolt — Order Intake</h1>
   <p>Proof of concept</p>
 </header>
 
