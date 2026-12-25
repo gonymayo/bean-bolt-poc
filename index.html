@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bean &amp; Bolt — Intake Order</title>
-<meta name="claude:search" content="An order intake page for a coffee roaster, styled as a bold poster: a huge condensed BEAN AND BOLT headline with a real coffee bean photo over it, deep green on pale blue. Below are the coffee catalog as cards, an order form with customer name and message, and clickable sample customer messages that fill the form.">
+<meta name="claude:search" content="An order intake page for a coffee roaster, styled as a bold poster: a huge condensed BEAN &amp; BOLT headline with a real coffee bean photo over it, deep green on pale blue. Below are the coffee catalog as cards, an order form with customer name and message, and clickable sample customer messages that fill the form.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -43,15 +43,12 @@
 
   /* Hero */
   .hero { position: relative; text-align: center; padding: 40px 16px 44px; }
-  .hero h1 { margin: 0 auto; max-width: 11ch; font-size: clamp(96px, 16vw, 210px); line-height: .9; letter-spacing: .005em; }
-  .hero h1 span { white-space: nowrap; }
-  .hero h1 .w3 { display: block; }
+  .hero h1 { margin: 0; font-size: clamp(48px, 17vw, 230px); line-height: .9; letter-spacing: .005em; white-space: nowrap; }
   .hero h1 img.o {
     height: .8em; width: auto; vertical-align: -.035em; margin: 0 .05em 0 .03em;
     transform: rotate(6deg);
     filter: drop-shadow(0 .1em .09em rgba(20, 30, 20, .4));
   }
-  @media (max-width: 560px) { .hero h1 span { display: block; } }
   .cta {
     display: inline-block; margin-top: 18px;
     background: var(--cream); color: var(--green);
@@ -164,7 +161,7 @@
 
 
 <header class="hero" id="top">
-  <h1 aria-label="Bean and Bolt"><span class="w1">BEAN</span> <span class="w2">AND</span> <span class="w3">B<img class="o" src="bean.webp" alt="">LT</span></h1>
+  <h1 aria-label="Bean &amp; Bolt">BEAN &amp; B<img class="o" src="bean.webp" alt="">LT</h1>
 </header>
 <div class="gband"><a class="cta" href="#order">START AN ORDER</a></div>
 
