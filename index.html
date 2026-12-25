@@ -88,66 +88,73 @@
   .price .cur { font: 700 18px/1 Inter, system-ui, sans-serif; margin-right: 2px; vertical-align: 4px; font-size: 15px; }
 
   /* Order */
-  .order { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .order { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
   @media (max-width: 880px) { .order { grid-template-columns: minmax(0, 1fr); } }
-  .panel { background: var(--paper); border-radius: 22px; padding: clamp(18px, 3vw, 28px); }
-  .panel h3 { margin: 0 0 4px; font-size: 34px; letter-spacing: .01em; }
-  .panel .sub { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
-  label { display: block; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
-  .field { margin-bottom: 18px; }
+  .panel { background: var(--paper); padding: clamp(18px, 3vw, 24px); box-shadow: 0 14px 24px -18px rgba(33, 57, 29, .45); }
+  .phead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 2px solid var(--green); padding-bottom: 6px; margin-bottom: 16px; }
+  .phead h3 { margin: 0; font-size: 28px; letter-spacing: .02em; }
+  .phead span { font-size: 12px; color: var(--muted); }
+  label { display: block; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 6px; }
+  .field { margin-bottom: 14px; }
   input[type="text"], textarea {
     width: 100%; font: 16px/1.5 Inter, sans-serif; color: var(--green);
-    background: #fff; border: 2px solid var(--green); border-radius: 14px; padding: 12px 14px;
+    background: #fff; border: 1.5px solid var(--green); border-radius: 0; padding: 11px 12px;
   }
-  textarea { min-height: 200px; resize: vertical; }
-  input:focus, textarea:focus { outline: none; box-shadow: 0 0 0 4px rgba(33, 57, 29, .18); }
-  .submit { width: 100%; min-height: 54px; border: none; border-radius: 999px; background: var(--green); color: var(--cream); font: 600 15px/1 Inter, sans-serif; letter-spacing: .08em; }
+  textarea { min-height: 150px; resize: vertical; }
+  input:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px rgba(33, 57, 29, .18); }
+  .submit { width: 100%; min-height: 50px; border: none; border-radius: 0; background: var(--green); color: var(--cream); font: 600 14px/1 Inter, sans-serif; letter-spacing: .08em; }
   .submit:hover { background: var(--green-2); }
   .submit:disabled { opacity: .6; cursor: progress; }
-  .form-error { margin: 12px 0 0; color: #8b1d1d; font-size: 14px; }
-  .form-error[hidden], .result[hidden] { display: none; }
+  .form-error { margin: 10px 0 0; color: #8b1d1d; font-size: 14px; }
+  .form-error[hidden] { display: none; }
 
-  /* Order result */
-  .result { margin-top: 22px; padding-top: 22px; border-top: 2px solid var(--green); }
-  .processing { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+  /* Samples: optional */
+  .optional { position: relative; margin-top: 20px; padding-top: 16px; border-top: 1.5px dashed var(--line); }
+  .optional .or { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--paper); padding: 0 10px; font-size: 11px; font-weight: 700; letter-spacing: .14em; }
+  .optional p { margin: 0 0 8px; font-size: 12px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { min-height: 34px; padding: 6px 12px; background: transparent; color: var(--green); border: 1.5px solid var(--green); border-radius: 999px; font: 600 12px/1 Inter, sans-serif; }
+  .chip small { font: 400 11px/1 "Space Mono", monospace; opacity: .7; margin-left: 6px; }
+  .chip:hover { background: #fff; }
+  .chip.active { background: var(--green); color: var(--cream); }
+
+  /* Order slip */
+  .slip { position: relative; background: #fff; box-shadow: 0 18px 30px -20px rgba(33, 57, 29, .55); margin-bottom: 10px; }
+  .slip::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: radial-gradient(circle at 8px 0, #fff 7px, transparent 7.5px) 0 0 / 16px 10px repeat-x; }
+  .slip.empty { padding: 48px 24px; text-align: center; color: var(--muted); font-size: 13px; background: #fff9; border: 1.5px dashed var(--line); box-shadow: none; }
+  .slip.empty::after { display: none; }
+  .slip.empty p { margin: 0; }
+  .slip-top { display: flex; justify-content: space-between; gap: 12px; background: var(--green); color: var(--cream); padding: 10px 18px; font-size: 12px; }
+  .slip-top b { letter-spacing: .14em; }
+  .when { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 16px 18px 10px; border-bottom: 1.5px dashed var(--line); }
+  .when span { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+  .when strong { font-family: Anton, sans-serif; font-weight: 400; font-size: 34px; line-height: 1; text-transform: uppercase; text-align: right; }
+  .lines { list-style: none; margin: 0; padding: 6px 18px; }
+  .lines li { display: flex; gap: 14px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .lines .q { font-family: Anton, sans-serif; font-size: 22px; min-width: 40px; }
+  .lines .n { display: flex; flex-direction: column; font: 15px/1.35 Inter, sans-serif; }
+  .lines .n small { font: 11px/1.4 "Space Mono", monospace; color: var(--muted); margin-top: 2px; }
+  .lines .unknown { color: #8b1d1d; }
+  .total { display: flex; justify-content: space-between; align-items: center; padding: 10px 18px 14px; font-size: 12px; }
+  .status { padding: 2px 8px; font-weight: 700; background: #dfe9d6; color: var(--green); }
+  .status.ask { background: #f7e2a6; color: #6b4a07; }
+  .questions { margin: 0 18px 16px; border-left: 4px solid #c8962b; background: #fbf3dc; padding: 10px 14px; color: #4a3606; }
+  .questions h4 { margin: 0 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+  .questions ol { margin: 0; padding-left: 18px; font: 14px/1.5 Inter, sans-serif; }
+  .questions li + li { margin-top: 4px; }
+  .notes { margin: 0 18px 16px; font: 14px/1.5 Inter, sans-serif; color: var(--muted); }
+  .processing { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 48px 24px; font-weight: 700; }
   .spin { width: 20px; height: 26px; border-radius: 50%; background: var(--green); animation: wob 1s ease-in-out infinite; }
   @keyframes wob { 50% { transform: rotate(180deg) scale(.8); opacity: .5; } }
-  .delivery { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 16px; }
-  .delivery .lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
-  .delivery .date { font-family: Anton, sans-serif; font-size: 30px; line-height: 1.1; }
-  .items { width: 100%; border-collapse: collapse; font: 15px/1.4 Inter, sans-serif; }
-  .items th { text-align: left; font: 700 11px/1.4 "Space Mono", monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 0 8px 8px 0; border-bottom: 2px solid var(--green); }
-  .items td { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .items .num { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; }
-  .items .sku { display: block; font: 12px/1.4 "Space Mono", monospace; color: var(--muted); }
-  .items .unknown { color: #8b1d1d; }
-  .questions { margin-top: 18px; background: #f7e2a6; border: 2px solid #c8962b; border-radius: 14px; padding: 14px 16px; color: #3d2c06; }
-  .questions h4 { margin: 0 0 6px; font: 700 13px/1.4 "Space Mono", monospace; text-transform: uppercase; letter-spacing: .08em; }
-  .questions ul { margin: 0; padding-left: 20px; font: 15px/1.5 Inter, sans-serif; }
-  .questions li + li { margin-top: 4px; }
-  .notes { margin: 14px 0 0; font: 14px/1.5 Inter, sans-serif; color: var(--muted); }
-  .failed { background: #f6dede; border: 2px solid #8b1d1d; border-radius: 14px; padding: 14px 16px; color: #5c1212; }
+  .failed { background: #f6dede; border-left: 4px solid #8b1d1d; padding: 14px 16px; color: #5c1212; }
   .failed strong { display: block; font-size: 15px; margin-bottom: 4px; }
   .failed p { margin: 0 0 12px; font: 14px/1.5 Inter, sans-serif; }
   .got-lbl { display: block; font: 700 12px/1.4 "Space Mono", monospace; text-transform: uppercase; letter-spacing: .06em; margin: 4px 0 6px; }
-  .got { margin: 0 0 12px; background: #fff; border-radius: 10px; padding: 10px 12px; font: 12px/1.5 "Space Mono", monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; color: #3a1010; }
-  .retry { min-height: 44px; border: none; border-radius: 999px; background: #8b1d1d; color: #fff; font: 600 14px/1 Inter, sans-serif; letter-spacing: .06em; padding: 0 22px; }
+  .got { margin: 0 0 12px; background: #fff; padding: 10px 12px; font: 12px/1.5 "Space Mono", monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; color: #3a1010; }
+  .retry { min-height: 44px; border: none; background: #8b1d1d; color: #fff; font: 600 14px/1 Inter, sans-serif; letter-spacing: .06em; padding: 0 22px; }
   .retry:hover { background: #a32727; }
   @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
   .error { color: #8b1d1d; }
-
-  ul.samples { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  ul.samples button {
-    width: 100%; min-height: 44px; text-align: left; color: var(--green);
-    background: #fff; border: 2px solid transparent; border-radius: 14px; padding: 12px 14px;
-    transition: border-color .15s;
-  }
-  ul.samples button:hover { border-color: var(--line); }
-  ul.samples button.active { border-color: var(--green); }
-  .meta { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-  .meta strong { color: var(--green); font-size: 13px; }
-  .chan { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 1px 8px; border-radius: 999px; background: var(--sky); color: var(--green); }
-  .msg { display: block; font: 15px/1.5 Inter, sans-serif; }
 
   footer { margin-top: 72px; background: var(--green); color: #dfe7ec; text-align: center; padding: 34px 16px; }
   footer .logo { color: var(--cream); font-size: 28px; }
@@ -176,31 +183,35 @@
   <section id="order" aria-labelledby="order-title">
     <div class="head">
       <h2 id="order-title">NEW ORDER</h2>
-      <p>Paste it as it arrived.</p>
+      <p>Message in, order out.</p>
     </div>
     <div class="order">
       <div class="panel">
-        <h3>ORDER DETAILS</h3>
-        <p class="sub">Customer name and their message.</p>
+        <div class="phead"><h3>WRITE THE MESSAGE</h3><span>paste it as it arrived</span></div>
         <form id="order-form">
           <div class="field">
-            <label for="customer">Customer name</label>
+            <label for="customer">Customer</label>
             <input type="text" id="customer" name="customer" autocomplete="off" placeholder="e.g. Café Lior">
           </div>
           <div class="field">
-            <label for="message">Order message</label>
+            <label for="message">Message</label>
             <textarea id="message" name="message" placeholder="Paste the customer's message here…"></textarea>
           </div>
-          <button type="submit" class="submit">SUBMIT ORDER</button>
+          <button type="submit" class="submit">SUBMIT ORDER →</button>
           <p id="form-error" class="form-error" role="alert" hidden></p>
         </form>
-        <div id="order-result" class="result" aria-live="polite" hidden></div>
+        <div class="optional" id="samples">
+          <span class="or">OR</span>
+          <p>No message at hand? Try one of ours:</p>
+          <div id="samples-list" class="chips">Loading samples…</div>
+        </div>
       </div>
 
-      <div class="panel" id="samples">
-        <h3>SAMPLE MESSAGES</h3>
-        <p class="sub">Click one to copy it into the form.</p>
-        <ul id="samples-list" class="samples"><li>Loading samples…</li></ul>
+      <div class="out">
+        <div class="phead"><h3>THE ORDER</h3></div>
+        <div id="order-result" class="result" aria-live="polite">
+          <div class="slip empty"><p>The order will appear here after you submit a message.</p></div>
+        </div>
       </div>
     </div>
   </section>
@@ -279,24 +290,19 @@ const WEBHOOK_URL = "https://beanandbolt.app.n8n.cloud/webhook/order";
       const samples = await loadJSON('sample-orders.json');
       samplesList.innerHTML = '';
       for (const s of samples) {
-        const li = el('li');
-        const btn = el('button');
+        const btn = el('button', 'chip', s.customer);
         btn.type = 'button';
-        const meta = el('span', 'meta');
-        meta.appendChild(el('strong', '', s.customer));
-        meta.appendChild(el('span', 'chan', s.channel));
-        meta.appendChild(el('span', '', String(s.received_at).replace('T', ' ') + ' · ' + s.id));
-        btn.appendChild(meta);
-        btn.appendChild(el('span', 'msg', s.message));
+        btn.title = s.message;
+        btn.appendChild(el('small', '', String(s.received_at).slice(11, 16)));
         btn.addEventListener('click', () => {
+          customerInput.value = s.customer;
           messageInput.value = s.message;
           messageInput.focus();
           formError.hidden = true;
-          for (const b of samplesList.querySelectorAll('button.active')) b.classList.remove('active');
+          for (const b of samplesList.querySelectorAll('.chip.active')) b.classList.remove('active');
           btn.classList.add('active');
         });
-        li.appendChild(btn);
-        samplesList.appendChild(li);
+        samplesList.appendChild(btn);
       }
     } catch (err) {
       fail(samplesList, 'Could not load sample-orders.json (' + err.message + ').');
@@ -314,7 +320,7 @@ const WEBHOOK_URL = "https://beanandbolt.app.n8n.cloud/webhook/order";
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
     if (!m) return value ? String(value) : 'Not set';
     const d = new Date(+m[1], +m[2] - 1, +m[3]);
-    return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   }
 
   // Read JSON from text that may be wrapped in ```json fences or surrounded by other words
@@ -346,11 +352,10 @@ const WEBHOOK_URL = "https://beanandbolt.app.n8n.cloud/webhook/order";
   function showResult(...nodes) {
     result.innerHTML = '';
     for (const n of nodes) result.appendChild(n);
-    result.hidden = false;
   }
 
   function showProcessing() {
-    const box = el('div', 'processing');
+    const box = el('div', 'slip processing');
     box.appendChild(el('span', 'spin'));
     box.appendChild(el('span', '', 'Processing order...'));
     showResult(box);
@@ -361,54 +366,60 @@ const WEBHOOK_URL = "https://beanandbolt.app.n8n.cloud/webhook/order";
       showFailure(null, 'The response did not contain an order.');
       return;
     }
-    const nodes = [];
+    const slip = el('div', 'slip');
 
-    const delivery = el('div', 'delivery');
-    delivery.appendChild(el('span', 'lbl', 'Delivery date'));
-    delivery.appendChild(el('span', 'date', niceDate(order.delivery_date)));
-    nodes.push(delivery);
+    const top = el('div', 'slip-top');
+    top.appendChild(el('b', '', 'ORDER'));
+    top.appendChild(el('span', '', String(order.customer || lastPayload?.customer || '')));
+    slip.appendChild(top);
+
+    const when = el('div', 'when');
+    when.appendChild(el('span', '', 'Deliver on'));
+    when.appendChild(el('strong', '', niceDate(order.delivery_date)));
+    slip.appendChild(when);
 
     const items = Array.isArray(order.items) ? order.items : [];
+    let bags = 0;
     if (items.length) {
-      const table = el('table', 'items');
-      const head = el('tr');
-      head.appendChild(el('th', '', 'Product'));
-      head.appendChild(el('th', '', 'Bag'));
-      head.appendChild(el('th', 'num', 'Quantity'));
-      const thead = el('thead'); thead.appendChild(head); table.appendChild(thead);
-      const tbody = el('tbody');
+      const ul = el('ul', 'lines');
       for (const it of items) {
         const sku = String(it.sku ?? '');
         const product = catalogBySku.get(sku);
-        const tr = el('tr');
-        const name = el('td');
-        name.appendChild(el('span', product ? '' : 'unknown', product ? product.name : 'Not in catalog'));
-        name.appendChild(el('span', 'sku', sku || 'no SKU'));
-        tr.appendChild(name);
-        tr.appendChild(el('td', '', product ? product.bag : '—'));
-        tr.appendChild(el('td', 'num', it.quantity ?? '—'));
-        tbody.appendChild(tr);
+        const qty = Number(it.quantity);
+        if (Number.isFinite(qty)) bags += qty;
+        const li = el('li');
+        li.appendChild(el('span', 'q', (it.quantity ?? '—') + '×'));
+        const n = el('span', 'n');
+        n.appendChild(el('span', product ? '' : 'unknown', product ? product.name : 'Not in catalog'));
+        n.appendChild(el('small', '', (sku || 'no SKU') + (product ? ' · ' + product.bag : '')));
+        li.appendChild(n);
+        ul.appendChild(li);
       }
-      table.appendChild(tbody);
-      nodes.push(table);
+      slip.appendChild(ul);
     } else {
-      nodes.push(el('p', 'notes', 'No items in this order.'));
+      slip.appendChild(el('p', 'notes', 'No items in this order.'));
     }
 
     const questions = (Array.isArray(order.questions) ? order.questions : []).filter(q => String(q).trim());
-    if (questions.length || order.needs_clarification === true) {
+    const needsAnswers = questions.length > 0 || order.needs_clarification === true;
+    const total = el('div', 'total');
+    total.appendChild(el('span', '', bags + (bags === 1 ? ' bag' : ' bags')));
+    total.appendChild(el('span', needsAnswers ? 'status ask' : 'status', needsAnswers ? 'Needs answers' : 'Ready'));
+    slip.appendChild(total);
+
+    if (needsAnswers) {
       const box = el('div', 'questions');
       box.setAttribute('role', 'note');
-      box.appendChild(el('h4', '', 'Questions for the customer'));
-      const ul = el('ul');
-      for (const q of questions) ul.appendChild(el('li', '', q));
-      if (!questions.length) ul.appendChild(el('li', '', 'This order needs clarification.'));
-      box.appendChild(ul);
-      nodes.push(box);
+      box.appendChild(el('h4', '', 'Ask the customer before sending'));
+      const ol = el('ol');
+      for (const q of questions) ol.appendChild(el('li', '', q));
+      if (!questions.length) ol.appendChild(el('li', '', 'This order needs clarification.'));
+      box.appendChild(ol);
+      slip.appendChild(box);
     }
 
-    if (order.notes) nodes.push(el('p', 'notes', 'Notes: ' + order.notes));
-    showResult(...nodes);
+    if (order.notes) slip.appendChild(el('p', 'notes', 'Notes: ' + order.notes));
+    showResult(slip);
   }
 
   function showFailure(status, detail, received) {
