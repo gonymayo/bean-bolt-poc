@@ -4,340 +4,210 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bean &amp; Bolt — Intake Order</title>
-<meta name="claude:search" content="An order intake page for a coffee roaster. It shows the coffee catalog as cards with roast level, bag size and price, an order form with customer name and message, and clickable sample customer messages that fill the form. Beige header with coffee beans and a warm, café-style look.">
+<meta name="claude:search" content="An order intake page for a coffee roaster, styled as a bold poster: a huge condensed BEAN AND BOLT headline with a real coffee bean photo over it, deep green on pale blue. Below are the coffee catalog as cards, an order form with customer name and message, and clickable sample customer messages that fill the form.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
     color-scheme: light;
-    --bg: #f7f1e8;
-    --card: #ffffff;
-    --ink: #2b1d13;
-    --muted: #7d6a5a;
-    --line: #eadfd0;
-    --beige: #dcc6a8;
-    --beige-soft: #efe3d2;
-    --espresso: #3b2a1e;
-    --espresso-ink: #fdf8f1;
-    --focus: #8a5a36;
-    --shadow: 0 1px 2px rgba(59, 42, 30, .06), 0 6px 20px rgba(59, 42, 30, .06);
+    --sky: #b9cad6;
+    --sky-deep: #a9bccb;
+    --green: #21391d;
+    --green-2: #2f4f29;
+    --cream: #f4f1ea;
+    --paper: #fbfaf6;
+    --line: #21391d26;
+    --muted: #4c5e49;
   }
   * { box-sizing: border-box; min-width: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 16px; }
   body {
     margin: 0;
-    font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--ink);
+    background: var(--sky);
+    color: var(--green);
+    font: 15px/1.6 "Space Mono", ui-monospace, Menlo, monospace;
     overflow-x: clip;
   }
-  h1, h2, h3 { font-family: Archivo, Inter, system-ui, sans-serif; }
-
-  /* Header */
-  header {
-    background: var(--beige);
-    color: var(--espresso);
-    text-align: center;
-    padding: 2.6rem 1rem 2.2rem;
-    border-bottom: 1px solid #cdb593;
-  }
-  .brand {
-    display: inline-flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: .9rem;
-  }
-  .beans { display: inline-flex; gap: .2rem; }
-  .beans svg { width: 30px; height: 38px; filter: drop-shadow(0 2px 2px rgba(46, 26, 14, .25)); }
-  .beans svg:nth-child(1) { transform: rotate(-25deg); }
-  .beans svg:nth-child(2) { transform: rotate(10deg) translateY(-4px); }
-  .beans svg:nth-child(3) { transform: rotate(35deg); }
-  header h1 {
-    margin: 0;
-    font-size: clamp(2.1rem, 6vw, 3.2rem);
-    font-weight: 800;
-    line-height: 1.05;
-    letter-spacing: .04em;
-  }
-  header p {
-    margin: .7rem 0 0;
-    font-family: Archivo, Inter, sans-serif;
-    font-weight: 600;
-    font-size: .95rem;
-    letter-spacing: .32em;
-    padding-left: .32em;
-    color: #6b4f39;
-  }
-
-  /* Layout */
-  main {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 2.25rem 1rem 3rem;
-    display: grid;
-    gap: 2.5rem;
-  }
-  .section-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin-bottom: 1rem;
-  }
-  h2 { margin: 0; font-size: 1.45rem; font-weight: 700; }
-  .count { color: var(--muted); font-size: .92rem; }
-
-  /* Catalog cards */
-  .catalog {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
-    gap: 1rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .product {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    box-shadow: var(--shadow);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    transition: transform .15s ease, box-shadow .15s ease;
-  }
-  .product:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(59,42,30,.08), 0 12px 28px rgba(59,42,30,.1); }
-  .swatch {
-    height: 76px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    padding: .7rem .9rem;
-    color: #fff;
-  }
-  .swatch.light { background: linear-gradient(135deg, #c79a6a, #a8743f); }
-  .swatch.medium { background: linear-gradient(135deg, #a06a3e, #7a4a26); }
-  .swatch.medium-dark { background: linear-gradient(135deg, #7d4c2b, #57321b); }
-  .swatch.dark { background: linear-gradient(135deg, #4f2f1c, #2e1a0e); }
-  .roast-label { font-size: .82rem; font-weight: 600; text-transform: capitalize; }
-  .meter { display: flex; gap: 4px; }
-  .meter i {
-    width: 9px; height: 12px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, .3);
-  }
-  .meter i.on { background: #fff; }
-  .product-body { padding: .9rem .95rem 1rem; display: flex; flex-direction: column; gap: .35rem; flex: 1; }
-  .product h3 { margin: 0; font-size: 1.08rem; font-weight: 700; line-height: 1.25; }
-  .sku { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; color: var(--muted); }
-  .product-foot {
-    margin-top: auto;
-    padding-top: .65rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: .5rem;
-  }
-  .bag {
-    background: var(--beige-soft);
-    color: #5d4330;
-    font-size: .82rem;
-    font-weight: 600;
-    padding: .2rem .6rem;
-    border-radius: 999px;
-  }
-  .price { font-family: Archivo, Inter, sans-serif; font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-
-  @media (max-width: 600px) {
-    .catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
-    .swatch { height: 58px; padding: .55rem .65rem; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: .3rem; }
-    .product-body { padding: .7rem .7rem .8rem; }
-    .product h3 { font-size: .98rem; }
-    .sku { font-size: .74rem; overflow-wrap: anywhere; }
-    .price { font-size: 1.15rem; }
-  }
-
-  /* Order area */
-  .order-area {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: 1.5rem;
-    align-items: start;
-  }
-  @media (max-width: 860px) { .order-area { grid-template-columns: minmax(0, 1fr); } }
-  .panel {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    box-shadow: var(--shadow);
-    padding: 1.5rem;
-  }
-  .panel h2 { margin-bottom: .3rem; }
-  .panel .sub { margin: 0 0 1.25rem; color: var(--muted); font-size: .94rem; }
-  label { display: block; font-weight: 600; font-size: .93rem; margin-bottom: .4rem; }
-  .field { margin-bottom: 1.1rem; }
-  input[type="text"], textarea {
-    width: 100%;
-    padding: .75rem .85rem;
-    border: 1px solid #ddd0bf;
-    border-radius: 10px;
-    font: inherit;
-    font-size: 16px;
-    background: #fffdf9;
-    color: inherit;
-    transition: border-color .15s, box-shadow .15s;
-  }
-  textarea { min-height: 190px; resize: vertical; }
-  input:focus, textarea:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px rgba(138, 90, 54, .2); }
+  h1, h2, h3, .logo { font-family: Anton, Impact, "Arial Narrow", sans-serif; font-weight: 400; }
+  a { color: inherit; }
   button { font: inherit; cursor: pointer; }
-  button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-  .submit {
-    width: 100%;
-    min-height: 48px;
-    background: var(--espresso);
-    color: var(--espresso-ink);
-    border: none;
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: 1rem;
-    letter-spacing: .02em;
-    transition: background .15s;
+  :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+
+  /* Ticker */
+  .ticker { background: var(--green); color: #dfe7ec; font-size: 12px; letter-spacing: .08em; overflow: hidden; white-space: nowrap; }
+  .ticker div { display: inline-block; padding: 6px 0; animation: run 40s linear infinite; }
+  @keyframes run { to { transform: translateX(-50%); } }
+
+  /* Nav */
+  nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 18px clamp(16px, 4vw, 48px) 0; }
+  .logo { grid-column: 2; display: inline-flex; align-items: center; font-size: 34px; letter-spacing: .02em; line-height: 1; text-decoration: none; }
+  .logo img { height: 27px; width: auto; margin: 0 1px; }
+  .links { grid-column: 1 / -1; display: flex; justify-content: center; gap: clamp(1.2rem, 4vw, 3rem); margin: 14px 0 0; padding: 0; list-style: none; flex-wrap: wrap; }
+  .links a { text-decoration: none; padding: 6px 2px; border-bottom: 2px solid transparent; }
+  .links a:hover { border-color: var(--green); }
+
+  /* Hero */
+  .hero { position: relative; text-align: center; padding: 18px 16px 56px; }
+  .hero h1 { margin: 0 auto; max-width: 11ch; font-size: clamp(96px, 16vw, 210px); line-height: .9; letter-spacing: .005em; }
+  .hero h1 span { white-space: nowrap; }
+  .hero h1 .w3 { display: block; }
+  .hero h1 img.o {
+    height: .8em; width: auto; vertical-align: -.035em; margin: 0 .05em 0 .03em;
+    transform: rotate(6deg);
+    filter: drop-shadow(0 .1em .09em rgba(20, 30, 20, .4));
   }
-  .submit:hover { background: #523b2a; }
-  .notice {
-    margin-top: 1rem;
-    padding: .8rem 1rem;
-    border-radius: 10px;
-    background: var(--beige-soft);
-    border: 1px solid var(--beige);
-    color: #4a3424;
+  @media (max-width: 560px) { .hero h1 span { display: block; } }
+  .kicker { margin: 26px 0 0; font-weight: 700; font-size: 15px; letter-spacing: .34em; padding-left: .34em; }
+  .cta {
+    display: inline-block; margin-top: 18px;
+    background: var(--cream); color: var(--green);
+    font: 600 14px/1 Inter, sans-serif; letter-spacing: .06em; text-decoration: none;
+    padding: 15px 26px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0, 0, 0, .15);
   }
+  .cta:hover { background: #fff; }
+  .band { background: var(--green); color: #e8eef1; text-align: center; padding: 22px 16px 26px; font-size: 16px; }
+
+  /* Sections */
+  main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
+  section { padding: 64px 0 8px; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 22px; border-bottom: 2px solid var(--green); padding-bottom: 10px; }
+  h2 { margin: 0; font-size: clamp(44px, 7vw, 72px); line-height: .95; letter-spacing: .01em; }
+  .head p { margin: 0; font-size: 14px; color: var(--muted); }
+
+  /* Catalog */
+  .catalog { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 16px; }
+  .product { background: var(--cream); border-radius: 18px; padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 1px 0 rgba(33, 57, 29, .08); transition: transform .15s; }
+  .product:hover { transform: translateY(-3px); }
+  .roast { display: flex; justify-content: space-between; align-items: center; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  .meter { display: flex; gap: 5px; }
+  .meter i { width: 10px; height: 14px; border-radius: 50%; border: 1.5px solid var(--green); transform: rotate(20deg); }
+  .meter i.on { background: var(--green); }
+  .product h3 { margin: 12px 0 0; font-size: 30px; line-height: 1.02; letter-spacing: .01em; text-transform: uppercase; }
+  .sku { font-size: 12px; color: var(--muted); }
+  .foot { margin-top: auto; padding-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: .5rem; border-top: 1.5px dashed var(--line); }
+  .bag { font-size: 12px; font-weight: 700; border: 1.5px solid var(--green); border-radius: 999px; padding: 3px 10px; }
+  .price { font-family: Anton, sans-serif; font-size: 30px; line-height: 1; }
+
+  /* Order */
+  .order { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 880px) { .order { grid-template-columns: minmax(0, 1fr); } }
+  .panel { background: var(--paper); border-radius: 22px; padding: clamp(18px, 3vw, 28px); }
+  .panel h3 { margin: 0 0 4px; font-size: 34px; letter-spacing: .01em; }
+  .panel .sub { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+  label { display: block; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+  .field { margin-bottom: 18px; }
+  input[type="text"], textarea {
+    width: 100%; font: 16px/1.5 Inter, sans-serif; color: var(--green);
+    background: #fff; border: 2px solid var(--green); border-radius: 14px; padding: 12px 14px;
+  }
+  textarea { min-height: 200px; resize: vertical; }
+  input:focus, textarea:focus { outline: none; box-shadow: 0 0 0 4px rgba(33, 57, 29, .18); }
+  .submit { width: 100%; min-height: 54px; border: none; border-radius: 999px; background: var(--green); color: var(--cream); font: 600 15px/1 Inter, sans-serif; letter-spacing: .08em; }
+  .submit:hover { background: var(--green-2); }
+  .notice { margin-top: 14px; padding: 12px 16px; border-radius: 14px; background: var(--sky); font-size: 14px; }
   .notice[hidden] { display: none; }
-  .error { color: #a12a2a; }
+  .error { color: #8b1d1d; }
 
-  /* Samples */
-  ul.samples { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
-  ul.samples li button {
-    width: 100%;
-    min-height: 44px;
-    text-align: left;
-    background: #fffdf9;
-    color: var(--ink);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: .8rem .95rem;
-    transition: border-color .15s, background .15s;
+  ul.samples { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  ul.samples button {
+    width: 100%; min-height: 44px; text-align: left; color: var(--green);
+    background: #fff; border: 2px solid transparent; border-radius: 14px; padding: 12px 14px;
+    transition: border-color .15s;
   }
-  ul.samples li button:hover { background: var(--beige-soft); border-color: var(--beige); }
-  ul.samples li button.active { border-color: var(--focus); background: var(--beige-soft); }
-  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; color: var(--muted); font-size: .8rem; margin-bottom: .3rem; }
-  .meta strong { color: var(--ink); font-size: .88rem; }
-  .channel {
-    font-size: .72rem;
-    font-weight: 600;
-    padding: .05rem .45rem;
-    border-radius: 999px;
-    background: var(--beige-soft);
-    color: #5d4330;
-  }
-  .channel.whatsapp { background: #e3f1e6; color: #2c5e37; }
-  .channel.email { background: #e6ecf5; color: #34507a; }
-  .msg { display: block; font-size: .95rem; }
+  ul.samples button:hover { border-color: var(--line); }
+  ul.samples button.active { border-color: var(--green); }
+  .meta { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .meta strong { color: var(--green); font-size: 13px; }
+  .chan { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 1px 8px; border-radius: 999px; background: var(--sky); color: var(--green); }
+  .msg { display: block; font: 15px/1.5 Inter, sans-serif; }
 
-  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 1rem 2rem; }
+  footer { margin-top: 72px; background: var(--green); color: #dfe7ec; text-align: center; padding: 34px 16px; }
+  footer .logo { color: var(--cream); font-size: 28px; }
 
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .product:hover { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .ticker div { animation: none; } .product { transition: none; } html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <radialGradient id="bean-fill" cx="35%" cy="30%" r="75%">
-      <stop offset="0" stop-color="#8a5a36"/>
-      <stop offset=".55" stop-color="#5a3520"/>
-      <stop offset="1" stop-color="#2e1a0e"/>
-    </radialGradient>
-    <g id="bean">
-      <ellipse cx="11" cy="14" rx="9" ry="12.5" fill="url(#bean-fill)"/>
-      <path d="M11 2.5c-3 4-3 7 0 11.5s3 7.5 0 11.5" fill="none" stroke="#24140a" stroke-width="1.6" stroke-linecap="round"/>
-      <ellipse cx="7.5" cy="8.5" rx="2" ry="3.5" fill="#fff" opacity=".18"/>
-    </g>
-  </defs>
-</svg>
+<div class="ticker" aria-hidden="true"><div id="ticker"></div></div>
 
-<header>
-  <div class="brand">
-    <span class="beans" aria-hidden="true"><svg viewBox="0 0 22 28"><use href="#bean"/></svg><svg viewBox="0 0 22 28"><use href="#bean"/></svg><svg viewBox="0 0 22 28"><use href="#bean"/></svg></span>
-    <h1>BEAN &amp; BOLT</h1>
-  </div>
-  <p>INTAKE ORDER</p>
+<nav>
+  <a class="logo" href="#top" aria-label="Bean &amp; Bolt">BEAN &amp; B<img src="bean.webp" alt="">LT</a>
+  <ul class="links">
+    <li><a href="#catalog">Catalog</a></li>
+    <li><a href="#order">New order</a></li>
+    <li><a href="#samples">Samples</a></li>
+  </ul>
+</nav>
+
+<header class="hero" id="top">
+  <h1 aria-label="Bean and Bolt"><span class="w1">BEAN</span> <span class="w2">AND</span> <span class="w3">B<img class="o" src="bean.webp" alt="">LT</span></h1>
+  <p class="kicker">INTAKE ORDER</p>
+  <a class="cta" href="#order">START AN ORDER</a>
 </header>
+<div class="band">Paste a customer's message. Get a clean order.</div>
 
 <main>
-  <section aria-labelledby="catalog-title">
-    <div class="section-head">
-      <h2 id="catalog-title">Our coffees</h2>
-      <span class="count" id="catalog-count"></span>
+  <section id="catalog" aria-labelledby="catalog-title">
+    <div class="head">
+      <h2 id="catalog-title">THE COFFEES</h2>
+      <p id="catalog-count"></p>
     </div>
-    <ul class="catalog" id="catalog">
-      <li>Loading catalog…</li>
-    </ul>
+    <ul class="catalog" id="catalog-list"><li>Loading catalog…</li></ul>
   </section>
 
-  <div class="order-area">
-    <section class="panel" aria-labelledby="order-title">
-      <h2 id="order-title">New order</h2>
-      <p class="sub">Paste the customer's message as it arrived.</p>
-      <form id="order-form">
-        <div class="field">
-          <label for="customer">Customer name</label>
-          <input type="text" id="customer" name="customer" autocomplete="off" placeholder="e.g. Café Lior">
-        </div>
-        <div class="field">
-          <label for="message">Order message</label>
-          <textarea id="message" name="message" placeholder="Paste the customer's message here…"></textarea>
-        </div>
-        <button type="submit" class="submit">Submit order</button>
-        <div id="submit-notice" class="notice" role="status" hidden></div>
-      </form>
-    </section>
+  <section id="order" aria-labelledby="order-title">
+    <div class="head">
+      <h2 id="order-title">NEW ORDER</h2>
+      <p>Paste it as it arrived.</p>
+    </div>
+    <div class="order">
+      <div class="panel">
+        <h3>ORDER DETAILS</h3>
+        <p class="sub">Customer name and their message.</p>
+        <form id="order-form">
+          <div class="field">
+            <label for="customer">Customer name</label>
+            <input type="text" id="customer" name="customer" autocomplete="off" placeholder="e.g. Café Lior">
+          </div>
+          <div class="field">
+            <label for="message">Order message</label>
+            <textarea id="message" name="message" placeholder="Paste the customer's message here…"></textarea>
+          </div>
+          <button type="submit" class="submit">SUBMIT ORDER</button>
+          <div id="submit-notice" class="notice" role="status" hidden></div>
+        </form>
+      </div>
 
-    <section class="panel" aria-labelledby="samples-title">
-      <h2 id="samples-title">Sample messages</h2>
-      <p class="sub">Click a message to copy it into the order form.</p>
-      <ul id="samples" class="samples">
-        <li>Loading samples…</li>
-      </ul>
-    </section>
-  </div>
+      <div class="panel" id="samples">
+        <h3>SAMPLE MESSAGES</h3>
+        <p class="sub">Click one to copy it into the form.</p>
+        <ul id="samples-list" class="samples"><li>Loading samples…</li></ul>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer>Bean &amp; Bolt Coffee Roasters</footer>
+<footer>
+  <span class="logo">BEAN &amp; BOLT</span>
+</footer>
 
 <script>
 {
-  const catalogList = document.getElementById('catalog');
-  const catalogCount = document.getElementById('catalog-count');
-  const samplesList = document.getElementById('samples');
-  const form = document.getElementById('order-form');
-  const messageInput = document.getElementById('message');
-  const notice = document.getElementById('submit-notice');
-  const ROAST_LEVEL = { 'light': 1, 'medium': 2, 'medium-dark': 3, 'dark': 4 };
+  const $ = id => document.getElementById(id);
+  const catalogList = $('catalog-list');
+  const samplesList = $('samples-list');
+  const messageInput = $('message');
+  const notice = $('submit-notice');
+  const LEVEL = { 'light': 1, 'medium': 2, 'medium-dark': 3, 'dark': 4 };
 
-  function el(tag, className, text) {
+  function el(tag, cls, text) {
     const e = document.createElement(tag);
-    if (className) e.className = className;
+    if (cls) e.className = cls;
     if (text !== undefined) e.textContent = text;
     return e;
   }
-
-  function showError(container, text) {
-    container.innerHTML = '';
-    container.appendChild(el('li', 'error', text));
-  }
-
+  function fail(list, text) { list.innerHTML = ''; list.appendChild(el('li', 'error', text)); }
   async function loadJSON(path) {
     const res = await fetch(path);
     if (!res.ok) throw new Error(path + ' returned ' + res.status);
@@ -348,33 +218,29 @@
     try {
       const items = await loadJSON('catalog.json');
       catalogList.innerHTML = '';
-      catalogCount.textContent = items.length + ' products';
+      $('catalog-count').textContent = items.length + ' coffees · 1 kg and 250 g bags';
+      const names = [...new Set(items.map(i => String(i.name).toUpperCase()))];
+      $('ticker').textContent = (names.join(' ✦ ') + ' ✦ ').repeat(4);
       for (const item of items) {
         const roast = String(item.roast);
         const card = el('li', 'product');
-
-        const swatch = el('div', 'swatch ' + (ROAST_LEVEL[roast] ? roast : 'medium'));
-        swatch.appendChild(el('span', 'roast-label', roast.replace('-', ' ') + ' roast'));
+        const top = el('div', 'roast');
+        top.appendChild(el('span', '', roast.replace('-', ' ') + ' roast'));
         const meter = el('span', 'meter');
         meter.setAttribute('aria-hidden', 'true');
-        for (let i = 1; i <= 4; i++) meter.appendChild(el('i', i <= (ROAST_LEVEL[roast] || 0) ? 'on' : ''));
-        swatch.appendChild(meter);
-        card.appendChild(swatch);
-
-        const body = el('div', 'product-body');
-        body.appendChild(el('h3', '', item.name));
-        body.appendChild(el('span', 'sku', item.sku));
-        const foot = el('div', 'product-foot');
+        for (let i = 1; i <= 4; i++) meter.appendChild(el('i', i <= (LEVEL[roast] || 0) ? 'on' : ''));
+        top.appendChild(meter);
+        card.appendChild(top);
+        card.appendChild(el('h3', '', item.name));
+        card.appendChild(el('span', 'sku', item.sku));
+        const foot = el('div', 'foot');
         foot.appendChild(el('span', 'bag', item.bag));
         foot.appendChild(el('span', 'price', item.price));
-        body.appendChild(foot);
-        card.appendChild(body);
-
+        card.appendChild(foot);
         catalogList.appendChild(card);
       }
     } catch (err) {
-      catalogCount.textContent = '';
-      showError(catalogList, 'Could not load catalog.json (' + err.message + ').');
+      fail(catalogList, 'Could not load catalog.json (' + err.message + ').');
     }
   }
 
@@ -386,13 +252,10 @@
         const li = el('li');
         const btn = el('button');
         btn.type = 'button';
-
         const meta = el('span', 'meta');
         meta.appendChild(el('strong', '', s.customer));
-        const channel = String(s.channel);
-        meta.appendChild(el('span', 'channel ' + (/^(whatsapp|email)$/.test(channel) ? channel : ''), channel));
+        meta.appendChild(el('span', 'chan', s.channel));
         meta.appendChild(el('span', '', String(s.received_at).replace('T', ' ') + ' · ' + s.id));
-
         btn.appendChild(meta);
         btn.appendChild(el('span', 'msg', s.message));
         btn.addEventListener('click', () => {
@@ -402,17 +265,16 @@
           for (const b of samplesList.querySelectorAll('button.active')) b.classList.remove('active');
           btn.classList.add('active');
         });
-
         li.appendChild(btn);
         samplesList.appendChild(li);
       }
     } catch (err) {
-      showError(samplesList, 'Could not load sample-orders.json (' + err.message + ').');
+      fail(samplesList, 'Could not load sample-orders.json (' + err.message + ').');
     }
   }
 
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
+  $('order-form').addEventListener('submit', e => {
+    e.preventDefault();
     notice.textContent = 'Order processing is connected in Session 2.';
     notice.hidden = false;
   });
