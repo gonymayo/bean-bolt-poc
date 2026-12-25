@@ -72,6 +72,8 @@
   .product[data-roast=light] { --r: #9c7646; }
   .product[data-roast=medium-dark] { --r: #6e4024; }
   .product[data-roast=dark] { --r: #38200f; }
+  .product { --stripe: var(--r); border-left: 12px solid var(--stripe); }
+  .product[data-roast=light] { --stripe: #d9bb8f; }
   .product:hover { transform: translateY(-3px); }
   .roast { display: flex; justify-content: space-between; align-items: center; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--r); }
   .meter { display: flex; gap: 4px; }
