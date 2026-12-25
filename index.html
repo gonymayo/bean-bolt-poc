@@ -133,6 +133,8 @@
   .failed { background: #f6dede; border: 2px solid #8b1d1d; border-radius: 14px; padding: 14px 16px; color: #5c1212; }
   .failed strong { display: block; font-size: 15px; margin-bottom: 4px; }
   .failed p { margin: 0 0 12px; font: 14px/1.5 Inter, sans-serif; }
+  .got-lbl { display: block; font: 700 12px/1.4 "Space Mono", monospace; text-transform: uppercase; letter-spacing: .06em; margin: 4px 0 6px; }
+  .got { margin: 0 0 12px; background: #fff; border-radius: 10px; padding: 10px 12px; font: 12px/1.5 "Space Mono", monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; color: #3a1010; }
   .retry { min-height: 44px; border: none; border-radius: 999px; background: #8b1d1d; color: #fff; font: 600 14px/1 Inter, sans-serif; letter-spacing: .06em; padding: 0 22px; }
   .retry:hover { background: #a32727; }
   @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
@@ -316,12 +318,29 @@ const WEBHOOK_URL = "https://beanandbolt.app.n8n.cloud/webhook-test/order";
     return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
 
-  // n8n may wrap the order: [ {...} ], { output: {...} } or a JSON string
+  // Read JSON from text that may be wrapped in ```json fences or surrounded by other words
+  function parseLoose(text) {
+    const t = String(text ?? '').trim();
+    if (!t) return undefined;
+    try { return JSON.parse(t); } catch { /* try harder below */ }
+    const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(t);
+    if (fenced) { try { return JSON.parse(fenced[1].trim()); } catch { /* keep going */ } }
+    const a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a !== -1 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch { /* give up */ } }
+    return undefined;
+  }
+
+  // n8n may wrap the order: [ {...} ], { output: {...} }, { json: {...} }, { text: "..." } or a JSON string
   function unwrap(data) {
-    if (Array.isArray(data)) data = data[0];
-    if (data && typeof data.output !== 'undefined') data = data.output;
-    if (data && typeof data.json === 'object' && !data.items) data = data.json;
-    if (typeof data === 'string') { try { data = JSON.parse(data); } catch { /* keep as text */ } }
+    for (let i = 0; i < 5; i++) {
+      if (Array.isArray(data)) { data = data[0]; continue; }
+      if (typeof data === 'string') { const parsed = parseLoose(data); if (parsed === undefined) return data; data = parsed; continue; }
+      if (data && typeof data === 'object' && !('items' in data) && !('delivery_date' in data)) {
+        const inner = data.output ?? data.json ?? data.order ?? data.text ?? data.response ?? data.message?.content;
+        if (inner !== undefined) { data = inner; continue; }
+      }
+      break;
+    }
     return data;
   }
 
@@ -393,11 +412,17 @@ const WEBHOOK_URL = "https://beanandbolt.app.n8n.cloud/webhook-test/order";
     showResult(...nodes);
   }
 
-  function showFailure(status, detail) {
+  function showFailure(status, detail, received) {
     const box = el('div', 'failed');
     box.setAttribute('role', 'alert');
-    box.appendChild(el('strong', '', status ? 'Request failed: status ' + status : 'Request failed: no status code'));
+    const ok = status >= 200 && status < 300;
+    box.appendChild(el('strong', '', ok ? 'Could not read the order (status ' + status + ')' : status ? 'Request failed: status ' + status : 'Request failed: no status code'));
     box.appendChild(el('p', '', detail || (status ? 'The server answered with an error.' : 'The server could not be reached.')));
+    if (received !== undefined) {
+      box.appendChild(el('span', 'got-lbl', 'What the server sent:'));
+      const text = String(received);
+      box.appendChild(el('pre', 'got', text.trim() ? (text.length > 600 ? text.slice(0, 600) + '…' : text) : '(empty response)'));
+    }
     const retry = el('button', 'retry', 'Try again');
     retry.type = 'button';
     retry.addEventListener('click', () => send(lastPayload));
@@ -421,9 +446,10 @@ const WEBHOOK_URL = "https://beanandbolt.app.n8n.cloud/webhook-test/order";
         return;
       }
       const text = await res.text();
-      let data;
-      try { data = JSON.parse(text); } catch { showFailure(res.status, 'The response was not valid JSON.'); return; }
-      showOrder(unwrap(data));
+      if (!text.trim()) { showFailure(res.status, 'The response was empty. Check what the Respond to Webhook node sends.', ''); return; }
+      const order = unwrap(text);
+      if (!order || typeof order !== 'object' || !('items' in order || 'delivery_date' in order)) { showFailure(res.status, 'The response was not an order in JSON (no items or delivery_date).', text); return; }
+      showOrder(order);
     } catch (err) {
       showFailure(null, 'The server could not be reached (' + err.message + ').');
     } finally {
