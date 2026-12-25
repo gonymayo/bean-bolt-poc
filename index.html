@@ -107,8 +107,35 @@
   input:focus, textarea:focus { outline: none; box-shadow: 0 0 0 4px rgba(33, 57, 29, .18); }
   .submit { width: 100%; min-height: 54px; border: none; border-radius: 999px; background: var(--green); color: var(--cream); font: 600 15px/1 Inter, sans-serif; letter-spacing: .08em; }
   .submit:hover { background: var(--green-2); }
-  .notice { margin-top: 14px; padding: 12px 16px; border-radius: 14px; background: var(--sky); font-size: 14px; }
-  .notice[hidden] { display: none; }
+  .submit:disabled { opacity: .6; cursor: progress; }
+  .form-error { margin: 12px 0 0; color: #8b1d1d; font-size: 14px; }
+  .form-error[hidden], .result[hidden] { display: none; }
+
+  /* Order result */
+  .result { margin-top: 22px; padding-top: 22px; border-top: 2px solid var(--green); }
+  .processing { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+  .spin { width: 20px; height: 26px; border-radius: 50%; background: var(--green); animation: wob 1s ease-in-out infinite; }
+  @keyframes wob { 50% { transform: rotate(180deg) scale(.8); opacity: .5; } }
+  .delivery { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 16px; }
+  .delivery .lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+  .delivery .date { font-family: Anton, sans-serif; font-size: 30px; line-height: 1.1; }
+  .items { width: 100%; border-collapse: collapse; font: 15px/1.4 Inter, sans-serif; }
+  .items th { text-align: left; font: 700 11px/1.4 "Space Mono", monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 0 8px 8px 0; border-bottom: 2px solid var(--green); }
+  .items td { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .items .num { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; }
+  .items .sku { display: block; font: 12px/1.4 "Space Mono", monospace; color: var(--muted); }
+  .items .unknown { color: #8b1d1d; }
+  .questions { margin-top: 18px; background: #f7e2a6; border: 2px solid #c8962b; border-radius: 14px; padding: 14px 16px; color: #3d2c06; }
+  .questions h4 { margin: 0 0 6px; font: 700 13px/1.4 "Space Mono", monospace; text-transform: uppercase; letter-spacing: .08em; }
+  .questions ul { margin: 0; padding-left: 20px; font: 15px/1.5 Inter, sans-serif; }
+  .questions li + li { margin-top: 4px; }
+  .notes { margin: 14px 0 0; font: 14px/1.5 Inter, sans-serif; color: var(--muted); }
+  .failed { background: #f6dede; border: 2px solid #8b1d1d; border-radius: 14px; padding: 14px 16px; color: #5c1212; }
+  .failed strong { display: block; font-size: 15px; margin-bottom: 4px; }
+  .failed p { margin: 0 0 12px; font: 14px/1.5 Inter, sans-serif; }
+  .retry { min-height: 44px; border: none; border-radius: 999px; background: #8b1d1d; color: #fff; font: 600 14px/1 Inter, sans-serif; letter-spacing: .06em; padding: 0 22px; }
+  .retry:hover { background: #a32727; }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
   .error { color: #8b1d1d; }
 
   ul.samples { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -167,8 +194,9 @@
             <textarea id="message" name="message" placeholder="Paste the customer's message here…"></textarea>
           </div>
           <button type="submit" class="submit">SUBMIT ORDER</button>
-          <div id="submit-notice" class="notice" role="status" hidden></div>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
         </form>
+        <div id="order-result" class="result" aria-live="polite" hidden></div>
       </div>
 
       <div class="panel" id="samples">
@@ -185,12 +213,19 @@
 </footer>
 
 <script>
+const WEBHOOK_URL = "https://beanandbolt.app.n8n.cloud/webhook-test/order";
+
 {
   const $ = id => document.getElementById(id);
   const catalogList = $('catalog-list');
   const samplesList = $('samples-list');
   const messageInput = $('message');
-  const notice = $('submit-notice');
+  const customerInput = $('customer');
+  const submitBtn = document.querySelector('#order-form .submit');
+  const formError = $('form-error');
+  const result = $('order-result');
+  const catalogBySku = new Map();
+  let lastPayload = null;
   const LEVEL = { 'light': 1, 'medium': 2, 'medium-dark': 3, 'dark': 4 };
 
   function el(tag, cls, text) {
@@ -209,6 +244,7 @@
   async function loadCatalog() {
     try {
       const items = await loadJSON('catalog.json');
+      for (const item of items) catalogBySku.set(String(item.sku), item);
       catalogList.innerHTML = '';
       $('catalog-count').textContent = items.length + ' coffees · 1 kg and 250 g bags';
       const names = [...new Set(items.map(i => String(i.name).toUpperCase()))];
@@ -254,7 +290,7 @@
         btn.addEventListener('click', () => {
           messageInput.value = s.message;
           messageInput.focus();
-          notice.hidden = true;
+          formError.hidden = true;
           for (const b of samplesList.querySelectorAll('button.active')) b.classList.remove('active');
           btn.classList.add('active');
         });
@@ -266,13 +302,150 @@
     }
   }
 
+  // Current local time as YYYY-MM-DDTHH:MM
+  function localStamp(d = new Date()) {
+    const p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  // "2026-12-07" -> "Monday, 7 December 2026" (parsed as a local date, not UTC)
+  function niceDate(value) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
+    if (!m) return value ? String(value) : 'Not set';
+    const d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  // n8n may wrap the order: [ {...} ], { output: {...} } or a JSON string
+  function unwrap(data) {
+    if (Array.isArray(data)) data = data[0];
+    if (data && typeof data.output !== 'undefined') data = data.output;
+    if (data && typeof data.json === 'object' && !data.items) data = data.json;
+    if (typeof data === 'string') { try { data = JSON.parse(data); } catch { /* keep as text */ } }
+    return data;
+  }
+
+  function showResult(...nodes) {
+    result.innerHTML = '';
+    for (const n of nodes) result.appendChild(n);
+    result.hidden = false;
+  }
+
+  function showProcessing() {
+    const box = el('div', 'processing');
+    box.appendChild(el('span', 'spin'));
+    box.appendChild(el('span', '', 'Processing order...'));
+    showResult(box);
+  }
+
+  function showOrder(order) {
+    if (!order || typeof order !== 'object') {
+      showFailure(null, 'The response did not contain an order.');
+      return;
+    }
+    const nodes = [];
+
+    const delivery = el('div', 'delivery');
+    delivery.appendChild(el('span', 'lbl', 'Delivery date'));
+    delivery.appendChild(el('span', 'date', niceDate(order.delivery_date)));
+    nodes.push(delivery);
+
+    const items = Array.isArray(order.items) ? order.items : [];
+    if (items.length) {
+      const table = el('table', 'items');
+      const head = el('tr');
+      head.appendChild(el('th', '', 'Product'));
+      head.appendChild(el('th', '', 'Bag'));
+      head.appendChild(el('th', 'num', 'Quantity'));
+      const thead = el('thead'); thead.appendChild(head); table.appendChild(thead);
+      const tbody = el('tbody');
+      for (const it of items) {
+        const sku = String(it.sku ?? '');
+        const product = catalogBySku.get(sku);
+        const tr = el('tr');
+        const name = el('td');
+        name.appendChild(el('span', product ? '' : 'unknown', product ? product.name : 'Not in catalog'));
+        name.appendChild(el('span', 'sku', sku || 'no SKU'));
+        tr.appendChild(name);
+        tr.appendChild(el('td', '', product ? product.bag : '—'));
+        tr.appendChild(el('td', 'num', it.quantity ?? '—'));
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+      nodes.push(table);
+    } else {
+      nodes.push(el('p', 'notes', 'No items in this order.'));
+    }
+
+    const questions = (Array.isArray(order.questions) ? order.questions : []).filter(q => String(q).trim());
+    if (questions.length || order.needs_clarification === true) {
+      const box = el('div', 'questions');
+      box.setAttribute('role', 'note');
+      box.appendChild(el('h4', '', 'Questions for the customer'));
+      const ul = el('ul');
+      for (const q of questions) ul.appendChild(el('li', '', q));
+      if (!questions.length) ul.appendChild(el('li', '', 'This order needs clarification.'));
+      box.appendChild(ul);
+      nodes.push(box);
+    }
+
+    if (order.notes) nodes.push(el('p', 'notes', 'Notes: ' + order.notes));
+    showResult(...nodes);
+  }
+
+  function showFailure(status, detail) {
+    const box = el('div', 'failed');
+    box.setAttribute('role', 'alert');
+    box.appendChild(el('strong', '', status ? 'Request failed: status ' + status : 'Request failed: no status code'));
+    box.appendChild(el('p', '', detail || (status ? 'The server answered with an error.' : 'The server could not be reached.')));
+    const retry = el('button', 'retry', 'Try again');
+    retry.type = 'button';
+    retry.addEventListener('click', () => send(lastPayload));
+    box.appendChild(retry);
+    showResult(box);
+  }
+
+  async function send(payload) {
+    lastPayload = payload;
+    submitBtn.disabled = true;
+    showProcessing();
+    await catalogReady; // product names come from the catalog
+    try {
+      const res = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        showFailure(res.status, res.statusText ? 'The server answered: ' + res.statusText + '.' : '');
+        return;
+      }
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch { showFailure(res.status, 'The response was not valid JSON.'); return; }
+      showOrder(unwrap(data));
+    } catch (err) {
+      showFailure(null, 'The server could not be reached (' + err.message + ').');
+    } finally {
+      submitBtn.disabled = false;
+    }
+  }
+
   $('order-form').addEventListener('submit', e => {
     e.preventDefault();
-    notice.textContent = 'Order processing is connected in Session 2.';
-    notice.hidden = false;
+    const customer = customerInput.value.trim();
+    const message = messageInput.value.trim();
+    if (!customer || !message) {
+      formError.textContent = !customer && !message ? 'Add the customer name and the message.' : !customer ? 'Add the customer name.' : 'Add the order message.';
+      formError.hidden = false;
+      (customer ? messageInput : customerInput).focus();
+      return;
+    }
+    formError.hidden = true;
+    send({ customer, message, received_at: localStamp() });
   });
 
-  loadCatalog();
+  const catalogReady = loadCatalog();
   loadSamples();
 }
 </script>
