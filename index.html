@@ -87,6 +87,7 @@
   .foot { margin-top: auto; padding-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
   .bag { font-size: 12px; font-weight: 700; border: 1.5px solid var(--green); border-radius: 999px; padding: 3px 10px; }
   .price { font-family: Anton, sans-serif; font-size: 30px; line-height: 1; }
+  .price .cur { font: 700 18px/1 Inter, system-ui, sans-serif; margin-right: 2px; vertical-align: 6px; }
 
   /* Order */
   .order { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
@@ -267,7 +268,10 @@ const WEBHOOK_URL = "https://beanandbolt.app.n8n.cloud/webhook/order";
         card.appendChild(el('h3', '', item.name));
         card.appendChild(el('span', 'sku', item.sku));
         const foot = el('div', 'foot');
-        foot.appendChild(el('span', 'price', item.price));
+        const price = el('span', 'price');
+        price.appendChild(el('span', 'cur', '₪'));
+        price.appendChild(document.createTextNode(item.price));
+        foot.appendChild(price);
         foot.appendChild(el('span', 'bag', item.bag));
         card.appendChild(foot);
         catalogList.appendChild(card);
